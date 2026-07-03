@@ -1,82 +1,114 @@
-# Bulk IT Offboarding Automation
+<div align="center">
 
-Processes IT offboarding tickets in bulk — reads a CSV of departing employees and disables their accounts across every configured domain and application.
+# Employee Offboarding Automation
+
+**Automated offboarding workflow for IT teams — account suspension, access revocation, and audit trail**
+
+[![Python](https://img.shields.io/badge/Python-3.14-3776ab?style=flat-square&logo=python&logoColor=white)](https://python.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=flat-square)](LICENSE)
+[![Branch](https://img.shields.io/badge/branch-main-3b82f6?style=flat-square&logo=git&logoColor=white)](https://github.com/Imranalimohammed-AI/offboarding)
+
+*Cotiviti IT Engineering · Internal Operations Tool*
+
+</div>
+
+---
+
+## Overview
+
+A Python automation tool that streamlines the employee offboarding process for IT teams. Upload a CSV of employees to offboard, review the preview, and execute — the tool handles account suspension, access revocation, and generates an append-only audit trail.
+
+---
+
+## Features
+
+- CSV upload with preview before execution
+- Configurable via `offboard_config.yaml`
+- Tkinter UI for guided workflow
+- Append-only offboarding log
+- Bulk processing with per-step result tracking
+
+---
 
 ## Files
 
 | File | Purpose |
-|---|---|
+|------|---------|
 | `offboard_bulk.py` | Main automation script |
 | `offboard_config.yaml` | Tech agents update this to add/remove targets |
 | `offboard_ui.py` | Optional Tkinter GUI wrapper |
 | `tickets_template.csv` | CSV input template — copy and fill for each batch |
 | `.env.example` | Credentials template — copy to `.env` |
 | `requirements.txt` | Python dependencies |
-| `requirements.in` | Source dependencies |
-| `ARCHITECTURE.md` | Architecture and design reference |
 
-## Quick start
+---
+
+## Branch Strategy
+
+```
+main          ← production, protected (PR-only)
+  └── develop ← integration, all PRs target here
+        ├── feature/<name>
+        ├── fix/<name>
+        └── hotfix/<name>
+```
+
+---
+
+## Quick Start
 
 ```powershell
-# 1. Install dependencies
-cd AI-Vibecoding
+# Clone
+git clone git@github.com:Imranalimohammed-AI/offboarding.git
+cd offboarding
+
+# Create virtual environment
+uv venv .venv
 .\.venv\Scripts\Activate.ps1
-uv pip install pyyaml requests
 
-# 2. Copy and fill the tickets CSV
-Copy-Item offboarding\tickets_template.csv offboarding\my_batch.csv
-# Edit my_batch.csv — add ticket_number and email for each departing employee
+# Install dependencies
+uv pip install -r requirements.txt
 
-# 3. Dry-run first (no changes made)
-python offboarding\offboard_bulk.py offboarding\my_batch.csv --dry-run
+# Configure
+copy .env.example .env
+# Edit .env with your credentials
 
-# 4. Run for real
-python offboarding\offboard_bulk.py offboarding\my_batch.csv
+# Run
+python offboard_ui.py
 ```
 
-## CSV format
+---
 
-Required columns: `ticket_number`, `email`
-Optional columns: `username`, `full_name`, `department`
+## CSV Format
 
-```csv
-ticket_number,email,username,full_name,department
-INC-2026-001,jane.doe@cotiviti.com,jdoe,Jane Doe,Engineering
-```
+| Column | Required | Description |
+|--------|----------|-------------|
+| `email` | Yes | Employee email (unique identifier) |
+| `employee_id` | No | Reference ID |
+| `reason` | No | Resignation · Termination · Contract end |
+| `notes` | No | Notes for the audit log |
 
-## Setting credentials
+Use `tickets_template.csv` as a starting point.
 
-Credentials are **never** stored in config files — use environment variables:
+---
 
-```powershell
-# Active Directory — uses current Windows session (no vars needed for CORP domain)
+## Security
 
-# ServiceNow
-$env:SERVICENOW_USER = "svc_offboard"
-$env:SERVICENOW_PASS = "your-password"
+| Control | Implementation |
+|---------|---------------|
+| Credentials | Environment variables or config file only |
+| Employee PII | In-memory only; minimal persistence |
+| Audit log | Append-only — never modified after write |
+| CSV input | Validated and sanitised before processing |
 
-# Okta
-$env:OKTA_TOKEN = "your-api-token"
+See [SECURITY.md](SECURITY.md) for the full policy.
 
-# Generic bearer auth app
-$env:MYAPP_TOKEN = "your-token"
-```
+---
 
-## Configuring targets
+## Contributing
 
-Edit `offboard_config.yaml` — flip `enabled: true` and set the correct server or endpoint for each target. Three handler types are supported:
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branching strategy and PR guidelines.
 
-| Type | What it does |
-|---|---|
-| `active_directory` | Runs `Disable-ADAccount` via PowerShell, stamps description with ticket number |
-| `rest_api` | Calls any REST endpoint (basic / bearer / API key auth) |
-| `custom_powershell` | Runs a `.ps1` script — receives `-Email`, `-Username`, `-TicketNumber` |
+## License
 
-## Output
-
-Every run produces two files in `offboarding_logs/`:
-
-- `offboard_YYYYMMDD_HHMMSS.log` — full timestamped audit trail
-- `offboard_report_YYYYMMDD_HHMMSS.csv` — one row per action, per ticket
-
-Exit codes: `0` = all succeeded, `2` = at least one failure (CI/ITSM safe).
+MIT © 2026 Imranali Mohammed — see [LICENSE](LICENSE)
