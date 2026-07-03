@@ -1,0 +1,92 @@
+# ============================================================
+# offboard_config.yaml — Offboarding Target Configuration
+# ============================================================
+# Tech agents: add or remove entries here to control which
+# domains and applications the offboarding script targets.
+# Set enabled: false to pause a target without removing it.
+#
+# NEVER put real passwords or tokens in this file.
+# Use environment variables instead (see each entry for names).
+# ============================================================
+
+
+# ── DOMAINS / ACTIVE DIRECTORY SERVERS ──────────────────────
+domains:
+
+  - name: CORP
+    type: active_directory
+    enabled: true
+    server: dc01.corp.yourcompany.com      # ← update to your Domain Controller
+    search_by: email                        # "email" (recommended) or "username"
+
+  - name: DEV
+    type: active_directory
+    enabled: false                          # enable when ready
+    server: dc01.dev.yourcompany.com
+    search_by: email
+
+  # Legacy / non-Windows domain via custom PowerShell script
+  # - name: LegacyDomain
+  #   type: custom_powershell
+  #   enabled: false
+  #   script_path: scripts/disable_legacydomain.ps1
+  #   timeout: 60                           # seconds
+
+
+# ── APPLICATIONS ─────────────────────────────────────────────
+applications:
+
+  # ── ServiceNow ──
+  # Env vars required: SERVICENOW_USER  SERVICENOW_PASS
+  - name: ServiceNow
+    type: rest_api
+    enabled: false                          # enable after adding env vars
+    method: PATCH
+    endpoint: "https://YOURINSTANCE.service-now.com/api/now/table/sys_user?sysparm_query=email%3D{email}"
+    payload:
+      active: "false"
+    auth_type: basic
+    timeout: 15
+    ssl_verify: true
+
+  # ── Okta ──
+  # Env vars required: OKTA_TOKEN
+  # - name: Okta
+  #   type: rest_api
+  #   enabled: false
+  #   method: POST
+  #   endpoint: "https://YOURDOMAIN.okta.com/api/v1/users/{email}/lifecycle/deactivate"
+  #   payload: {}
+  #   auth_type: bearer
+  #   timeout: 15
+  #   ssl_verify: true
+
+  # ── Azure AD / Entra ID (via PowerShell script) ──
+  # - name: AzureAD
+  #   type: custom_powershell
+  #   enabled: false
+  #   script_path: scripts/disable_azuread.ps1
+  #   timeout: 60
+
+  # ── Generic REST API example ──
+  # Env vars required: MYAPP_TOKEN
+  # - name: MyApp
+  #   type: rest_api
+  #   enabled: false
+  #   method: POST
+  #   endpoint: "https://app.yourcompany.com/api/v1/users/disable"
+  #   payload:
+  #     email: "{email}"
+  #     reason: "offboarding"
+  #   auth_type: bearer          # bearer | basic | apikey
+  #   apikey_header: X-API-Key   # only used when auth_type: apikey
+  #   timeout: 15
+  #   ssl_verify: true
+
+  # ── Custom PowerShell for any system ──
+  # The script receives -Email -Username -TicketNumber parameters
+  # - name: ExchangeOnPrem
+  #   type: custom_powershell
+  #   enabled: false
+  #   script_path: scripts/disable_exchange.ps1
+  #   timeout: 90

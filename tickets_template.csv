@@ -1,0 +1,4 @@
+full_name,username,email,agent_name,department,ticket_number
+John Doe,jdoe,john.doe@yourcompany.com,IT Agent 1,Engineering,INC-20260601-001
+Alice Jones,ajones,alice.jones@yourcompany.com,IT Agent 2,Finance,INC-20260601-002
+Bob Smith,bsmith,bob.smith@yourcompany.com,IT Agent 1,HR,INC-20260601-003
